@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SpotBugs 例外清单（spotbugs-maven-plugin 4.10.5.0）
+  规则：每一条都必须写清原因、责任人和复核日期；禁止整包排除，只按类族精确匹配。
+  【改这里】新增误报请追加带注释的 Match，并在提交说明中写明理由。
+-->
+<FindBugsFilter>
+    <!--
+      1) Spring 构造器注入的协作者（JdbcTemplate / Repository / Service / Filter 等）
+         由容器创建并长期持有，字段只在容器内共享，非对外暴露内部可变状态。
+         仅匹配承担 Bean 角色的类名（Controller/Service/Repository/...），不匹配 DTO 与模型。
+      责任人：backend-owner；复核日期：2027-01-01
+    -->
+    <Match>
+        <Class name="~com\.example\.issue\..*(Controller|Service|Repository|Validator|Provider|Config|Filter|Interceptor|Handler|Initializer|Executor)"/>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
+
+    <!--
+      2) @ConfigurationProperties 配置绑定类（及 Jwt/Cors/Auth 等内部类）：
+         Spring Boot 的属性绑定依赖可变的 getter/setter 引用，无法做防御性拷贝。
+      责任人：backend-owner；复核日期：2027-01-01
+    -->
+    <Match>
+        <Class name="~com\.example\.issue\.config\.AppProperties.*"/>
+        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+    </Match>
+
+    <!--
+      3) 请求/响应/流程模型 record 与 Query 结果载体：集合字段由调用方创建后只读约定使用，
+         且 Jackson 反序列化与 JdbcTemplate 映射依赖其原始形态，不做拷贝。
+         覆盖：PageResult、AuthUser、DataScopeSql$ScopeCondition、FlowModel 内部 record、
+         FlowDraftRequest、issue.dto.IssueRequests。
+      责任人：backend-owner；复核日期：2027-01-01
+    -->
+    <Match>
+        <Class name="~com\.example\.issue\.(common\.PageResult|security\.AuthUser|security\.DataScopeSql\$ScopeCondition|module\.workflow\.FlowModel.*|module\.workflow\.FlowDraftRequest|module\.issue\.dto\..*)"/>
+        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+    </Match>
+</FindBugsFilter>
