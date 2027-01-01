@@ -28,7 +28,7 @@ jobs:
 
       - name: 上传覆盖率与扫描报告
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: backend-quality-reports
           path: |
