@@ -1,0 +1,21 @@
+# 生产环境配置（Render 上通过 SPRING_PROFILES_ACTIVE=prod 激活）
+# 注意：密钥、数据库连接、CORS 域名一律走环境变量，禁止写死进本文件
+server:
+  # 运行在 Render 反向代理之后，需按 X-Forwarded-* 识别真实协议与主机
+  forward-headers-strategy: framework
+
+spring:
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+logging:
+  level:
+    root: INFO
+    com.example.issue: INFO
