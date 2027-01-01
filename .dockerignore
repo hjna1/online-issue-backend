@@ -1,0 +1,9 @@
+# Docker 构建上下文排除项：避免把本地产物、日志与 Git 元数据送进 daemon
+target/
+*.log
+.git/
+.gitignore
+.gitattributes
+.idea/
+.vscode/
+.github/
